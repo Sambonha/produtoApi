@@ -1,5 +1,7 @@
 package br.com.cotiinformatica.controllers;
 
+import java.util.UUID;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,13 +10,31 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.cotiinformatica.dtos.ProdutoPostRequest;
+import br.com.cotiinformatica.entities.Categoria;
+import br.com.cotiinformatica.entities.Produto;
+import br.com.cotiinformatica.enums.Prioridade;
+import br.com.cotiinformatica.repositories.ProdutoRepository;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+
 @RestController
 @RequestMapping("api/v1/produtos")
 public class ProdutoController {
 
+	private ProdutoRepository produtoRepository = new ProdutoRepository();
+
 	@PostMapping
-	public ResponseEntity<?> post() {
-		return ResponseEntity.ok("Sucesso!");
+	public ResponseEntity<?> post(@RequestBody ProdutoPostRequest request) {
+
+		var produto = new Produto();
+		produto.setId(UUID.randomUUID());
+		produto.setNome(request.getNomeProduto());
+		produto.setPrioridade(Prioridade.valueOf(request.getPrioridadeProduto()));
+		produto.setCategoria(new Categoria());
+		produto.getCategoria().setId(UUID.fromString(request.getIdCategoria()));
+		produtoRepository.insert(produto);
+		return ResponseEntity.ok("Produto cadastrado com sucesso!");
+
 	}
 
 	@PutMapping
